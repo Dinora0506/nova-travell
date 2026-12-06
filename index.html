@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOVA-TRAVEL — Milliy Obidalar va Sayohat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --samarkand-blue: #0f3d5e;
+      --samarkand-teal: #0e7490;
+      --atlas-crimson: #be123c;
+      --gold-accent: #d97706;
+      --ink: #0f172a;
+      --ink-soft: #334155;
+      --card-bg: rgba(255, 255, 255, 0.90);
+      --border-soft: rgba(15, 61, 94, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-color: #eef4f8;
+      position: relative;
+    }
+
+    /* 1. Orqa fon: Yorqin va aniq haqiqiy Atlas matosi */
+    .atlas-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-size: 320px auto;
+      background-repeat: repeat;
+      opacity: 0.78;
+      filter: contrast(115%) saturate(125%);
+    }
+    .atlas-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(15, 35, 58, 0.25) 0%, rgba(241, 246, 250, 0.42) 100%);
+    }
+
+    .glass-box {
+      background: var(--card-bg);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.14);
+    }
+
+    /* Responsive Simulyator */
+    .device-bar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+    .device-bar-title { font-weight: 700; color: var(--atlas-crimson); }
+    .device-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .device-btn {
+      background: #fff;
+      border: 1px solid var(--border-soft);
+      color: var(--ink);
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    .device-btn.active, .device-btn:hover {
+      background: var(--samarkand-blue);
+      color: #fff;
+      border-color: var(--samarkand-blue);
+    }
+
+    .viewport-wrapper {
+      position: relative;
+      z-index: 1;
+      margin: 0 auto;
+      width: 100%;
+      transition: max-width 0.35s ease;
+    }
+    .viewport-wrapper.mode-desktop { max-width: 1440px; }
+    .viewport-wrapper.mode-tablet { max-width: 768px; border-left: 2px solid var(--samarkand-teal); border-right: 2px solid var(--samarkand-teal); }
+    .viewport-wrapper.mode-mobile { max-width: 390px; border-left: 2px solid var(--atlas-crimson); border-right: 2px solid var(--atlas-crimson); }
+
+    /* HEADER */
+    header.navbar {
+      margin: 14px auto;
+      width: calc(100% - 32px);
+      max-width: 1360px;
+      border-radius: 20px;
+      padding: 13px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 50;
+    }
+    .brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      color: var(--samarkand-blue);
+    }
+    .brand span { color: var(--atlas-crimson); }
+
+    .nav-links { display: flex; gap: 6px; }
+    .nav-link {
+      background: transparent;
+      border: none;
+      color: var(--ink-soft);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .nav-link:hover { background: rgba(15, 61, 94, 0.08); color: var(--ink); }
+    .nav-link.active { background: var(--samarkand-blue); color: #fff; }
+
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .route-btn {
+      background: #fff;
+      border: 1px solid var(--border-soft);
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .route-btn:hover { background: #f1f5f9; }
+    .hamburger {
+      display: none;
+      background: #fff;
+      border: 1px solid var(--border-soft);
+      color: var(--ink);
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      font-size: 20px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+    .mobile-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      margin: 0 16px 14px;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.96);
+      border: 1px solid var(--border-soft);
+    }
+    .mobile-drawer.open { display: flex; }
+
+    @media (max-width: 920px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+    }
+    .viewport-wrapper.mode-tablet .nav-links,
+    .viewport-wrapper.mode-mobile .nav-links { display: none; }
+    .viewport-wrapper.mode-tablet .hamburger,
+    .viewport-wrapper.mode-mobile .hamburger { display: flex; }
+
+    main {
+      width: calc(100% - 32px);
+      max-width: 1360px;
+      margin: 0 auto 48px;
+    }
+    .page-section { display: none; animation: fadeIn 0.3s ease; }
+    .page-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .btn {
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: inherit;
+    }
+    .btn-primary { background: var(--atlas-crimson); color: #fff; }
+    .btn-primary:hover { background: #9f1239; transform: translateY(-1px); }
+    .btn-secondary { background: rgba(255,255,255,0.92); border: 1px solid var(--border-soft); color: var(--ink); }
+    .btn-secondary:hover { background: #fff; }
+    .btn-teal { background: var(--samarkand-teal); color: #fff; }
+    .btn-teal:hover { background: #155e75; }
+    .btn-sm { padding: 8px 12px; font-size: 12px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* HERO: Orqasida haqiqiy milliy obida surati + milliy naqshli ramka */
+    .hero-card {
+      position: relative;
+      border-radius: 28px;
+      padding: 46px 42px;
+      margin-bottom: 28px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 32px;
+      align-items: center;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 22px 50px rgba(10, 30, 50, 0.25);
+      color: #fff;
+    }
+    .hero-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      filter: brightness(0.45) saturate(120%);
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(105deg, rgba(11, 37, 63, 0.86) 0%, rgba(14, 116, 144, 0.48) 58%, rgba(190, 18, 60, 0.35) 100%);
+    }
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border-radius: 20px;
+      border: 1px dashed rgba(255, 255, 255, 0.42);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .hero-content, .hero-photo-frame {
+      position: relative;
+      z-index: 3;
+    }
+    .hero-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2.4px;
+      text-transform: uppercase;
+      color: #67e8f9;
+      margin-bottom: 10px;
+    }
+    .hero-card h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(40px, 4.8vw, 66px);
+      line-height: 1.04;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 16px;
+      text-shadow: 0 4px 18px rgba(0,0,0,0.35);
+    }
+    .hero-card h2 em { font-style: italic; color: #fda4af; }
+    .hero-card p { font-size: 15px; line-height: 1.68; color: rgba(255, 255, 255, 0.92); max-width: 550px; margin-bottom: 24px; }
+    .hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .hero-photo-frame {
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid #ffffff;
+      border-radius: 180px 180px 24px 24px;
+      padding: 10px;
+      max-width: 330px;
+      margin: 0 auto;
+      width: 100%;
+      cursor: pointer;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+      transition: transform 0.25s ease;
+    }
+    .hero-photo-frame:hover { transform: translateY(-4px); }
+    .hero-photo-box {
+      border-radius: 170px 170px 18px 18px;
+      overflow: hidden;
+      height: 315px;
+      background: #1e293b;
+    }
+    .hero-photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero-photo-label { text-align: center; padding: 9px 6px 3px; font-size: 12.5px; font-weight: 700; color: var(--samarkand-blue); }
+
+    /* Sarlavha va Filter alohida tiniq oynavand panelda */
+    .sec-banner {
+      padding: 18px 22px;
+      border-radius: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .sec-banner h2 { font-family: 'Cormorant Garamond', serif; font-size: 33px; color: var(--samarkand-blue); }
+    .sec-banner p { font-size: 13.5px; color: var(--ink-soft); }
+
+    .filter-panel {
+      padding: 14px 18px;
+      border-radius: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+    .pills { display: flex; gap: 7px; flex-wrap: wrap; }
+    .pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--border-soft);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .pill.active, .pill:hover { background: var(--samarkand-blue); color: #fff; border-color: var(--samarkand-blue); }
+    .search-box {
+      background: #fff;
+      border: 1px solid var(--border-soft);
+      color: var(--ink);
+      padding: 8px 15px;
+      border-radius: 999px;
+      min-width: 230px;
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+
+    /* 14 VILOYAT KARTALARI */
+    .regions-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .r-card { border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.22s ease; }
+    .r-card:hover { transform: translateY(-4px); }
+    .r-img-wrap { height: 210px; position: relative; cursor: pointer; background: #cbd5e1; overflow: hidden; }
+    .r-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s ease; }
+    .r-card:hover .r-img-wrap img { transform: scale(1.04); }
+    .r-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--samarkand-blue);
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .r-count {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: var(--atlas-crimson);
+      color: #fff;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .r-body { padding: 18px; display: flex; flex-direction: column; flex: 1; }
+    .r-body h3 { font-family: 'Cormorant Garamond', serif; font-size: 25px; color: var(--ink); margin-bottom: 3px; }
+    .r-sub { font-size: 12.5px; color: var(--samarkand-teal); font-weight: 700; margin-bottom: 8px; }
+    .r-desc { font-size: 13px; color: var(--ink-soft); line-height: 1.5; margin-bottom: 12px; flex: 1; }
+    .secret-note {
+      display: none;
+      background: #f1f5f9;
+      border-left: 3px solid var(--samarkand-teal);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+    .secret-note.open { display: block; }
+    .r-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .r-actions .btn { flex: 1; padding: 8px 9px; font-size: 12px; }
+
+    /* MODAL */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 2000;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      max-width: 860px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid #fff;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    }
+    .places-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 14px 0 18px; }
+    .place-card { background: #fff; border: 1px solid var(--border-soft); border-radius: 16px; overflow: hidden; }
+    .place-img { height: 155px; background: #cbd5e1; }
+    .place-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .place-txt { padding: 12px; }
+    .place-txt h4 { font-size: 14px; color: var(--ink); margin-bottom: 4px; }
+    .place-txt p { font-size: 12px; color: var(--ink-soft); line-height: 1.45; }
+
+    /* Boshqa sahifalar */
+    .two-col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .tours-col { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; }
+    .pad-box { padding: 22px; border-radius: 20px; margin-bottom: 14px; }
+    .form-row { margin-bottom: 13px; }
+    .form-row label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; color: var(--ink); }
+    .input-field {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid var(--border-soft);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .swatch { background: #fff; border: 1px solid var(--border-soft); border-radius: 12px; padding: 9px; font-size: 11.5px; }
+    .swatch-dot { height: 32px; border-radius: 8px; margin-bottom: 5px; }
+    .route-items { list-style: none; margin: 12px 0; display: flex; flex-direction: column; gap: 7px; }
+    .route-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid var(--border-soft);
+      font-size: 13px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--samarkand-blue);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+      z-index: 3000;
+    }
+    .toast.show { display: block; }
+
+    footer {
+      width: calc(100% - 32px);
+      max-width: 1360px;
+      margin: 0 auto 24px;
+      padding: 18px 22px;
+      border-radius: 18px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--ink-soft);
+    }
+
+    @media (max-width: 1024px) {
+      .hero-card { grid-template-columns: 1fr; padding: 28px 22px; }
+      .regions-grid { grid-template-columns: repeat(2, 1fr); }
+      .tours-col, .two-col { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .regions-grid, .places-grid, .swatches { grid-template-columns: 1fr; }
+    }
+    .viewport-wrapper.mode-tablet .hero-card,
+    .viewport-wrapper.mode-tablet .tours-col,
+    .viewport-wrapper.mode-tablet .two-col { grid-template-columns: 1fr; }
+    .viewport-wrapper.mode-tablet .regions-grid { grid-template-columns: repeat(2, 1fr); }
+
+    .viewport-wrapper.mode-mobile .hero-card,
+    .viewport-wrapper.mode-mobile .regions-grid,
+    .viewport-wrapper.mode-mobile .places-grid,
+    .viewport-wrapper.mode-mobile .tours-col,
+    .viewport-wrapper.mode-mobile .two-col { grid-template-columns: 1fr; }
+  </style>
+</head>
+<body>
+
+  <!-- Yorqin va aniq haqiqiy Atlas foni -->
+  <div class="atlas-bg" id="atlasBg"></div>
+  <div class="atlas-veil"></div>
+
+  <div class="device-bar">
+    <div class="device-bar-title">❁ NOVA-TRAVEL Responsive: <span id="vpLabel">AUTO</span></div>
+    <div class="device-btns">
+      <button type="button" class="device-btn active" onclick="setVp('auto', this)">Auto</button>
+      <button type="button" class="device-btn" onclick="setVp('desktop', this)">Desktop • 1440px</button>
+      <button type="button" class="device-btn" onclick="setVp('tablet', this)">Tablet • 768px</button>
+      <button type="button" class="device-btn" onclick="setVp('mobile', this)">Mobile • 390px</button>
+    </div>
+  </div>
+
+  <div class="viewport-wrapper" id="viewport">
+    <header class="navbar glass-box">
+      <div class="brand" onclick="goPage('home')">NOVA<span>-TRAVEL</span></div>
+
+      <nav class="nav-links">
+        <button type="button" class="nav-link active" data-p="home" onclick="goPage('home')">Bosh sahifa</button>
+        <button type="button" class="nav-link" data-p="regions" onclick="goPage('regions')">14 Hudud & Joylar</button>
+        <button type="button" class="nav-link" data-p="tours" onclick="goPage('tours')">Tur Paketlar</button>
+        <button type="button" class="nav-link" data-p="ds" onclick="goPage('ds')">Design System</button>
+        <button type="button" class="nav-link" data-p="contact" onclick="goPage('contact')">Bog‘lanish</button>
+      </nav>
+
+      <div class="nav-right">
+        <button type="button" class="route-btn" onclick="goPage('tours')">🧭 Marshrut: <span id="rCount">0</span></button>
+        <button type="button" class="hamburger" onclick="toggleDrawer()">☰</button>
+      </div>
+    </header>
+
+    <div class="mobile-drawer" id="drawer">
+      <button type="button" class="nav-link active" data-p="home" onclick="goPage('home'); closeDrawer()">Bosh sahifa</button>
+      <button type="button" class="nav-link" data-p="regions" onclick="goPage('regions'); closeDrawer()">14 Hudud & Joylar</button>
+      <button type="button" class="nav-link" data-p="tours" onclick="goPage('tours'); closeDrawer()">Tur Paketlar</button>
+      <button type="button" class="nav-link" data-p="ds" onclick="goPage('ds'); closeDrawer()">Design System</button>
+      <button type="button" class="nav-link" data-p="contact" onclick="goPage('contact'); closeDrawer()">Bog‘lanish</button>
+    </div>
+
+    <main>
+      <!-- 1. BOSH SAHIFA -->
+      <section id="page-home" class="page-section active">
+        <div class="hero-card">
+          <img class="hero-bg-img" data-wiki="Registan" alt="Registon Samarqand">
+          <div class="hero-overlay"></div>
+
+          <div class="hero-content">
+            <div class="hero-kicker">SAMARQAND FERUZA • MILLIY ATLAS</div>
+            <h2>Welcome to <em>Uzbekistan</em> ❁</h2>
+            <p>
+              Orqa fonda yorqin o‘zbek atlasi va qadimiy me’moriy obidalar uyg‘unlashgan <strong>NOVA-TRAVEL</strong> saytiga xush kelibsiz. O‘zbekistonning barcha 14 hududi, eng mashhur va antiqa joylari hamda yashirin sirlari haqiqiy suratlar bilan jamlangan.
+            </p>
+            <div class="hero-btns">
+              <button type="button" class="btn btn-primary" onclick="goPage('regions')">✦ Sayohatni boshlash</button>
+              <button type="button" class="btn btn-secondary" onclick="randomSecret()">♡ Sirli fakt</button>
+            </div>
+          </div>
+
+          <div class="hero-photo-frame" onclick="openModal(2)">
+            <div class="hero-photo-box">
+              <img data-wiki="Po-i-Kalyan" alt="Buxoro Poi Kalon">
+            </div>
+            <div class="hero-photo-label">Buxoro • Poi Kalon ansambli</div>
+          </div>
+        </div>
+
+        <div class="sec-banner glass-box">
+          <div>
+            <h2>Mashhur Hududlar</h2>
+            <p>Viloyatni ochib, ichidagi antiqa va mashhur joylarning haqiqiy rasmlari bilan tanishing</p>
+          </div>
+          <button type="button" class="btn btn-teal btn-sm" onclick="goPage('regions')">Barcha 14 hudud →</button>
+        </div>
+        <div class="regions-grid" id="homeGrid"></div>
+      </section>
+
+      <!-- 2. 14 HUDUD -->
+      <section id="page-regions" class="page-section">
+        <div class="sec-banner glass-box">
+          <div>
+            <h2>O‘zbekistonning Barcha 14 Hududi</h2>
+            <p>Har bir viloyatning eng mashhur joyi, ichki antiqa maskanlari va sirli fakti</p>
+          </div>
+        </div>
+
+        <div class="filter-panel glass-box">
+          <div class="pills">
+            <button type="button" class="pill active" onclick="setZone('all', this)">Barchasi (14)</button>
+            <button type="button" class="pill" onclick="setZone('markaz', this)">Markaz</button>
+            <button type="button" class="pill" onclick="setZone('vodiy', this)">Vodiy</button>
+            <button type="button" class="pill" onclick="setZone('janub', this)">Janub</button>
+            <button type="button" class="pill" onclick="setZone('garb', this)">G‘arb & Orol</button>
+          </div>
+          <input type="text" class="search-box" id="qInput" placeholder="Viloyat yoki joy qidirish..." oninput="renderAll()">
+        </div>
+
+        <div class="regions-grid" id="allGrid"></div>
+      </section>
+
+      <!-- 3. TUR PAKETLAR -->
+      <section id="page-tours" class="page-section">
+        <div class="sec-banner glass-box">
+          <div>
+            <h2>Tur Paketlar va Shaxsiy Marshrut</h2>
+            <p>Tayyor paketni tanlang yoki belgilagan viloyatlaringiz bo‘yicha marshrut yig‘ing</p>
+          </div>
+        </div>
+
+        <div class="tours-col">
+          <div>
+            <div class="pad-box glass-box">
+              <div class="hero-kicker" style="color:var(--samarkand-teal);">7 KUN / 6 TUN • 2 450 000 SO‘M</div>
+              <h3 style="font-family:'Cormorant Garamond',serif; font-size:26px; margin-bottom:6px;">Buyuk Ipak Yo‘li Oltin Halqasi</h3>
+              <p style="font-size:13.5px; color:var(--ink-soft); margin-bottom:12px;">Samarqand (Registon, Ulug‘bek madrasasi, 1-Prezident majmuasi), Buxoro (Minorai Kalon, Ark), Xiva (Ichan Qal’a).</p>
+              <button type="button" class="btn btn-primary btn-sm" onclick="pickPkg('Buyuk Ipak Yo‘li Oltin Halqasi')">Paketni tanlash</button>
+            </div>
+            <div class="pad-box glass-box">
+              <div class="hero-kicker" style="color:var(--samarkand-teal);">5 KUN / 4 TUN • 1 850 000 SO‘M</div>
+              <h3 style="font-family:'Cormorant Garamond',serif; font-size:26px; margin-bottom:6px;">Navoiy Sirlar va Nurota Chashmasi</h3>
+              <p style="font-size:13.5px; color:var(--ink-soft); margin-bottom:12px;">Nurota Chashmasi, Sarmishsoy qoyatosh suratlari, Raboti Malik karvonsaroyi va Aydarko‘l.</p>
+              <button type="button" class="btn btn-primary btn-sm" onclick="pickPkg('Navoiy Sirlar va Nurota Chashmasi')">Paketni tanlash</button>
+            </div>
+          </div>
+
+          <aside class="pad-box glass-box" style="height:fit-content;">
+            <h3 style="font-family:'Cormorant Garamond',serif; font-size:25px;">🧭 Mening Marshrutim</h3>
+            <ul class="route-items" id="rList">
+              <li style="font-size:13px; color:var(--ink-soft);">Hozircha hudud tanlanmagan.</li>
+            </ul>
+            <div style="display:flex; justify-content:space-between; padding-top:10px; border-top:1px solid var(--border-soft); margin-bottom:12px;">
+              <strong>Jami:</strong>
+              <strong id="rTotal" style="color:var(--atlas-crimson);">0 so‘m</strong>
+            </div>
+            <button type="button" class="btn btn-teal" style="width:100%;" id="rConfirm" disabled onclick="sendRoute()">Bron qilishga o‘tish</button>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 4. DESIGN SYSTEM -->
+      <section id="page-ds" class="page-section">
+        <div class="sec-banner glass-box">
+          <div>
+            <h2>NOVA-TRAVEL Design System</h2>
+            <p>Samarqand feruza & Atlas ranglar palitrasi, shriftlar, tugma holatlari va komponentlar</p>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="pad-box glass-box">
+            <h3 style="margin-bottom:10px;">1. Milliy Palitra & Oynavand Qatlam</h3>
+            <div class="swatches">
+              <div class="swatch"><div class="swatch-dot" style="background:#0f3d5e;"></div><strong>Samarqand Ko‘k</strong><br>#0F3D5E</div>
+              <div class="swatch"><div class="swatch-dot" style="background:#0e7490;"></div><strong>Feruza</strong><br>#0E7490</div>
+              <div class="swatch"><div class="swatch-dot" style="background:#be123c;"></div><strong>Atlas Qizil</strong><br>#BE123C</div>
+              <div class="swatch"><div class="swatch-dot" style="background:#059669;"></div><strong>Zumrad</strong><br>#059669</div>
+              <div class="swatch"><div class="swatch-dot" style="background:#0f172a;"></div><strong>To‘q Matn</strong><br>#0F172A</div>
+              <div class="swatch"><div class="swatch-dot" style="background:rgba(255,255,255,0.90); border:1px solid #cbd5e1;"></div><strong>Glass 90%</strong><br>Blur 18px</div>
+            </div>
+          </div>
+
+          <div class="pad-box glass-box">
+            <h3 style="margin-bottom:10px;">2. Tugmalar va Input</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="toast('Primary tugma ishladi')">Primary</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="toast('Secondary tugma ishladi')">Secondary</button>
+              <button type="button" class="btn btn-teal btn-sm" onclick="toast('Teal tugma ishladi')">Teal</button>
+              <button type="button" class="btn btn-primary btn-sm" disabled>Disabled</button>
+            </div>
+            <div class="form-row" style="margin-bottom:0;">
+              <label>Input komponenti</label>
+              <input type="text" class="input-field" placeholder="Masalan: Samarqand, Nurota...">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. BOG'LANISH -->
+      <section id="page-contact" class="page-section">
+        <div class="sec-banner glass-box">
+          <div>
+            <h2>Bog‘lanish</h2>
+            <p>Sayohat buyurtmasi yoki savolingizni yuboring</p>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="pad-box glass-box">
+            <h3 style="font-family:'Cormorant Garamond',serif; font-size:25px; margin-bottom:8px;">NOVA-TRAVEL Ofisi</h3>
+            <p style="font-size:13.5px; line-height:1.7; color:var(--ink-soft);">
+              📍 Toshkent shahri, Eski Shahar va Chorsu yaqinida<br>
+              📞 +998 (71) 200-14-14<br>
+              ✉️ info@nova-travel.uz
+            </p>
+          </div>
+
+          <form class="pad-box glass-box" onsubmit="submitForm(event)">
+            <div class="form-row">
+              <label>Ism va familiya</label>
+              <input type="text" class="input-field" id="cName" required placeholder="Ismingiz">
+            </div>
+            <div class="form-row">
+              <label>Telefon</label>
+              <input type="tel" class="input-field" id="cPhone" required placeholder="+998 90 000 00 00">
+            </div>
+            <div class="form-row">
+              <label>Yo‘nalish yoki paket</label>
+              <input type="text" class="input-field" id="cTour" placeholder="Tanlangan hudud yoki paket">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Ariza yuborish</button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="glass-box">
+      <div><strong>NOVA-TRAVEL</strong> — O‘zbekistonning 14 hududi bo‘ylab sayohat va sirli faktlar.</div>
+      <div>3-Amaliy ish: Responsive Web Design (1440 / 768 / 390px) & Design System</div>
+    </footer>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-bg" id="rModal" onclick="if(event.target===this)closeModal()">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+        <div>
+          <div class="hero-kicker" id="mKicker" style="color:var(--samarkand-teal);"></div>
+          <h2 id="mName" style="font-family:'Cormorant Garamond',serif; font-size:32px;"></h2>
+          <div id="mSub" style="font-size:13px; font-weight:700; color:var(--samarkand-teal);"></div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal()">✕ Yopish</button>
+      </div>
+
+      <p id="mDesc" style="margin-top:10px; font-size:13.5px; line-height:1.55; color:var(--ink-soft);"></p>
+
+      <div class="secret-note open" style="margin-top:10px;">
+        <strong>🔮 Sirli fakt:</strong> <span id="mSecret"></span>
+      </div>
+
+      <h3 style="font-family:'Cormorant Garamond',serif; font-size:24px; margin-top:14px;">Ichidagi mashhur va antiqa joylar</h3>
+      <div class="places-grid" id="mPlaces"></div>
+
+      <div style="display:flex; justify-content:flex-end;">
+        <button type="button" class="btn btn-primary btn-sm" id="mAdd">+ Marshrutga qo‘shish</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // 1. Wikipedia API orqali haqiqiy Atlas matosi rasmini orqa fonga yuklash
+    (async function loadAtlasBackground() {
+      const queries = ["Abrbandi", "Atlas (textile)", "Margilan", "Ikat"];
+      for (const q of queries) {
+        try {
+          const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(q)}`);
+          if (res.ok) {
+            const data = await res.json();
+            const url = data.originalimage?.source || data.thumbnail?.source;
+            if (url) {
+              document.getElementById("atlasBg").style.backgroundImage = `url("${url}")`;
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+    })();
+
+    // 2. Rasmiy Wikipedia API orqali haqiqiy rasmlarni yuklash
+    const wikiCache = {};
+    async function loadWikiImages() {
+      const imgs = document.querySelectorAll("img[data-wiki]");
+      const topics = [...new Set([...imgs].map(img => img.getAttribute("data-wiki")).filter(Boolean))];
+      await Promise.all(topics.map(async (topic) => {
+        if (wikiCache[topic]) return;
+        try {
+          const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topic)}`);
+          if (res.ok) {
+            const data = await res.json();
+            const url = data.originalimage?.source || data.thumbnail?.source;
+            if (url) wikiCache[topic] = url;
+          }
+        } catch (e) {}
+      }));
+      document.querySelectorAll("img[data-wiki]").forEach(img => {
+        const topic = img.getAttribute("data-wiki");
+        if (wikiCache[topic] && img.src !== wikiCache[topic]) {
+          img.src = wikiCache[topic];
+        }
+      });
+    }
+
+    const REGIONS = [
+      {
+        id: 2,
+        name: "Samarqand viloyati",
+        zone: "markaz",
+        zoneLabel: "Markaz",
+        wiki: "Registan",
+        sub: "Registon • Ulug‘bek madrasasi • 1-Prezident majmuasi",
+        price: 650000,
+        desc: "Registon maydoni, Ulug‘bek madrasasi va rasadxonasi, Shohi Zinda hamda Birinchi Prezident majmuasi va yashagan tarixiy mahallasi.",
+        secret: "Tillakori madrasasi shiftidagi oltin naqshlar pastdan qaraganda chuqur gumbazdek ko‘rinadigan XV asr optik illyuziyasi bilan chizilgan.",
+        places: [
+          { title: "Registon maydoni va Ulug‘bek madrasasi", wiki: "Registan", info: "XV asr ilm-fan markazi, Ulug‘bek, Sherdor va Tillakori madrasalari ansambli." },
+          { title: "Birinchi Prezident majmuasi va yashagan uyi", wiki: "Hazrat-Khizr Mosque", info: "Hazrati Xizr tepaligi yonidagi yodgorlik majmuasi hamda Birinchi Prezident ulg‘aygan tarixiy mahalla." },
+          { title: "Ulug‘bek rasadxonasi", wiki: "Ulugh Beg Observatory", info: "1428–1429-yillarda qurilgan qadimiy astronomiya rasadxonasi." },
+          { title: "Shohi Zinda majmuasi", wiki: "Shah-i-Zinda", info: "Moviy koshinli maqbaralar ko‘chasi va qadimiy me’moriy obidalar." }
+        ]
+      },
+      {
+        id: 11,
+        name: "Navoiy viloyati",
+        zone: "garb",
+        zoneLabel: "G‘arb",
+        wiki: "Nurata",
+        sub: "Nurota Chashmasi • Sarmishsoy • Raboti Malik",
+        price: 540000,
+        desc: "Nurota Chashmasi, 5000 yillik Sarmishsoy qoyatosh suratlari, Raboti Malik karvonsaroyi va Aydarko‘l.",
+        secret: "Nurota Chashmasi suvi yil davomida bir xil haroratda saqlanadi va qadimiy Nur qal’asi etagida joylashgan.",
+        places: [
+          { title: "Nurota Chashmasi", wiki: "Nurata", info: "Qadimiy qal’a etagidagi muqaddas buloq va ziyoratgoh." },
+          { title: "Sarmishsoy qoyatosh suratlari", wiki: "Sarmishsay", info: "Minglab qadimiy tosh chizmalar saqlangan daradagi muzey." },
+          { title: "Raboti Malik karvonsaroyi", wiki: "Rabat Malik", info: "Buyuk Ipak yo‘lidagi XI asr tarixiy karvonsaroyi." },
+          { title: "Aydarko‘l", wiki: "Aydar Lake", info: "Qizilqum bag‘ridagi yirik ko‘l va dam olish maskani." }
+        ]
+      },
+      {
+        id: 3,
+        name: "Buxoro viloyati",
+        zone: "markaz",
+        zoneLabel: "Markaz",
+        wiki: "Po-i-Kalyan",
+        sub: "Minorai Kalon • Ark qal’asi • Chor Minor",
+        price: 620000,
+        desc: "Poi Kalon ansambli, Buxoro Ark qal’asi, Chor Minor va Somoniylar maqbarasi.",
+        secret: "Minorai Kalon poydevori ostidagi qadimiy qatlamlar uning asrlar davomida mustahkam turishiga xizmat qilgan.",
+        places: [
+          { title: "Poi Kalon va Minorai Kalon", wiki: "Po-i-Kalyan", info: "Buxoroning ramzi bo‘lgan minora va Mir Arab madrasasi." },
+          { title: "Buxoro Ark qal’asi", wiki: "Ark of Bukhara", info: "Qadimiy hukmdorlar qarorgohi va qal’a devorlari." },
+          { title: "Chor Minor", wiki: "Chor Minor", info: "To‘rt minorali antiqa madrasa." },
+          { title: "Somoniylar maqbarasi", wiki: "Samanid Mausoleum", info: "IX–X asrlarga oid noyob g‘ishtin me’moriy obida." }
+        ]
+      },
+      {
+        id: 4,
+        name: "Xorazm viloyati",
+        zone: "garb",
+        zoneLabel: "G‘arb",
+        wiki: "Itchan Kala",
+        sub: "Ichan Qal’a • Kalta Minor • Juma masjidi",
+        price: 680000,
+        desc: "Xiva Ichan Qal’asi, Kalta Minor, Juma masjidi va Tosh Hovli saroyi.",
+        secret: "Juma masjididagi 200 dan ortiq o‘ymakor yog‘och ustunlarning har biri o‘ziga xos naqshga ega.",
+        places: [
+          { title: "Ichan Qal’a va Kalta Minor", wiki: "Itchan Kala", info: "Feruza koshinli Kalta Minor va qadimiy ichki shahar." },
+          { title: "Xiva Juma masjidi", wiki: "Juma Mosque, Khiva", info: "O‘ymakor yog‘och ustunli tarixiy masjid." },
+          { title: "Xiva tarixiy shahri", wiki: "Khiva", info: "Qadimiy Xorazm me’moriy yodgorliklari." },
+          { title: "Tosh Hovli saroyi", wiki: "Tash Khauli", info: "Xiva xonlarining koshinli saroyi." }
+        ]
+      },
+      {
+        id: 1,
+        name: "Toshkent shahri",
+        zone: "markaz",
+        zoneLabel: "Markaz",
+        wiki: "Tashkent",
+        sub: "Hazrati Imom • Chorsu • Ko‘kaldosh",
+        price: 450000,
+        desc: "Hazrati Imom majmuasi, Chorsu bozori, Ko‘kaldosh madrasasi va poytaxt maskanlari.",
+        secret: "Eski Shahar mahallalari va gumbazli Chorsu bozori qadimiy hunarmandchilik tarixini saqlab keladi.",
+        places: [
+          { title: "Hazrati Imom majmuasi", wiki: "Hazrati Imam", info: "Toshkentning tarixiy ma’naviy majmuasi." },
+          { title: "Chorsu bozori", wiki: "Chorsu Bazaar", info: "Moviy gumbazli an’anaviy bozor." },
+          { title: "Ko‘kaldosh madrasasi", wiki: "Kukeldash Madrasah, Tashkent", info: "XVI asrga oid tarixiy madrasa." },
+          { title: "Minor masjidi", wiki: "Minor Mosque", info: "Oq marmardan qurilgan zamonaviy masjid." }
+        ]
+      },
+      {
+        id: 6,
+        name: "Qashqadaryo viloyati",
+        zone: "janub",
+        zoneLabel: "Janub",
+        wiki: "Shahrisabz",
+        sub: "Oqsaroy • Ko‘k Gumbaz • Dorut Tilovat",
+        price: 560000,
+        desc: "Shahrisabzdagi Oqsaroy majmuasi, Ko‘k Gumbaz masjidi va tog‘li hududlar.",
+        secret: "Oqsaroy peshtoqi temuriylar davri ulkan me’moriy loyihalarining yorqin namunasidir.",
+        places: [
+          { title: "Oqsaroy majmuasi", wiki: "Ak-Saray Palace", info: "Shahrisabzdagi tarixiy saroy peshtoqi." },
+          { title: "Shahrisabz tarixiy markazi", wiki: "Shahrisabz", info: "Ko‘k Gumbaz va qadimiy me’moriy ansambllar." },
+          { title: "Qashqadaryo tabiati", wiki: "Qashqadaryo Region", info: "Hisor tog‘lari va voha manzaralari." },
+          { title: "Qarshi shahri", wiki: "Qarshi", info: "Tarixiy ko‘prik va madrasalar." }
+        ]
+      },
+      {
+        id: 8,
+        name: "Farg‘ona viloyati",
+        zone: "vodiy",
+        zoneLabel: "Vodiy",
+        wiki: "Palace of Khudayar Khan",
+        sub: "Xudoyorxon O‘rdasi • Rishton • Marg‘ilon",
+        price: 490000,
+        desc: "Qo‘qondagi Xudoyorxon o‘rdasi, Rishton kulolchiligi va Marg‘ilon atlasi.",
+        secret: "Rishton sopoliga beriladigan firuza jilo tabiiy giyoh kuli va maxsus pishirish usuliga bog‘liq.",
+        places: [
+          { title: "Xudoyorxon O‘rdasi", wiki: "Palace of Khudayar Khan", info: "Qo‘qon xonligining koshinli saroyi." },
+          { title: "Qo‘qon tarixiy maskanlari", wiki: "Kokand", info: "Jome masjidi va qadimiy obidalar." },
+          { title: "Rishton kulolchiligi", wiki: "Rishton, Uzbekistan", info: "An’anaviy firuza sopol idishlar." },
+          { title: "Marg‘ilon atlasi", wiki: "Margilan", info: "Ipak va xonatlas to‘qish markazi." }
+        ]
+      },
+      {
+        id: 5,
+        name: "Qoraqalpog‘iston",
+        zone: "garb",
+        zoneLabel: "G‘arb & Orol",
+        wiki: "Ayaz Kala",
+        sub: "Ayoz Qal’a • Savitskiy muzeyi • Mo‘ynoq",
+        price: 750000,
+        desc: "Sahrodagi Ayoz Qal’a, Nukus san’at muzeyi hamda Mo‘ynoq.",
+        secret: "Qadimiy Xorazm qal’alari sahro shamollariga qarshi ming yildardan beri saqlanib kelmoqda.",
+        places: [
+          { title: "Ayoz Qal’a", wiki: "Ayaz Kala", info: "Qizilqum tepaligidagi qadimiy qal’a." },
+          { title: "Tuproq Qal’a", wiki: "Toprak-Kala", info: "Qadimiy Xorazm poytaxt qal’asi." },
+          { title: "Savitskiy muzeyi", wiki: "Nukus Museum of Art", info: "Nukusdagi mashhur san’at muzeyi." },
+          { title: "Mo‘ynoq", wiki: "Moynaq", info: "Orol tarixi va kemalar muzeyi." }
+        ]
+      },
+      {
+        id: 7,
+        name: "Surxondaryo viloyati",
+        zone: "janub",
+        zoneLabel: "Janub",
+        wiki: "Termez",
+        sub: "Fayoztepa • Sulton Saodat • Boysun",
+        price: 590000,
+        desc: "Termizdagi Fayoztepa yodgorligi, Sulton Saodat majmuasi va Boysun tog‘lari.",
+        secret: "Termiz atrofidagi qadimiy obidalar Buyuk Ipak yo‘lining janubiy chorrahasi bo‘lgan.",
+        places: [
+          { title: "Fayoztepa yodgorligi", wiki: "Fayaz Tepe", info: "Termizdagi qadimiy arxeologik majmua." },
+          { title: "Termiz shahri", wiki: "Termez", info: "Tarixiy obidalar va muzeylar." },
+          { title: "Qirqqiz qal’asi", wiki: "Kyrk-Kyz", info: "IX–X asrlarga oid qadimiy inshoot." },
+          { title: "Boysun tog‘lari", wiki: "Boysun", info: "Go‘zal tog‘ manzaralari va daralar." }
+        ]
+      },
+      {
+        id: 9,
+        name: "Andijon viloyati",
+        zone: "vodiy",
+        zoneLabel: "Vodiy",
+        wiki: "Andijan",
+        sub: "Jome majmuasi • Bobur bog‘i • Mingtepa",
+        price: 470000,
+        desc: "Andijon Jome majmuasi, Bog‘ishamol tepaligidagi Bobur bog‘i va Mingtepa.",
+        secret: "Qadimiy Mingtepa vodiydagi yirik antik shahar yodgorliklaridan biridir.",
+        places: [
+          { title: "Andijon shahri", wiki: "Andijan", info: "Tarixiy madrasa va maydonlar." },
+          { title: "Bobur bog‘i", wiki: "Babur", info: "Bog‘ishamol tepaligidagi bog‘ va muzey." },
+          { title: "Andijon viloyati tabiati", wiki: "Andijan Region", info: "Vodiyning yashil maskanlari." },
+          { title: "Xonobod", wiki: "Xonobod", info: "Tog‘ etagidagi dam olish maskani." }
+        ]
+      },
+      {
+        id: 10,
+        name: "Namangan viloyati",
+        zone: "vodiy",
+        zoneLabel: "Vodiy",
+        wiki: "Namangan",
+        sub: "Mulla Qirg‘iz • Axsikent • Chodak",
+        price: 480000,
+        desc: "Mulla Qirg‘iz madrasasi, qadimiy Axsikent yodgorligi va Chodak tog‘lari.",
+        secret: "Mulla Qirg‘iz madrasasi o‘ziga xos gumbazli me’moriy yechimi bilan ajralib turadi.",
+        places: [
+          { title: "Namangan markazi", wiki: "Namangan", info: "Mulla Qirg‘iz madrasasi va gullar bog‘i." },
+          { title: "Axsikent", wiki: "Akhsikent", info: "Sirdaryo bo‘yidagi qadimiy shahar." },
+          { title: "Chodak tog‘lari", wiki: "Pop District", info: "Tog‘ daralari va dam olish joylari." },
+          { title: "Chust", wiki: "Chust, Uzbekistan", info: "Hunarmandchilik va pichoqchilik markazi." }
+        ]
+      },
+      {
+        id: 12,
+        name: "Jizzax viloyati",
+        zone: "markaz",
+        zoneLabel: "Markaz",
+        wiki: "Zaamin National Park",
+        sub: "Zomin bog‘i • Shisha ko‘prik • Archazorlar",
+        price: 460000,
+        desc: "Zomin milliy bog‘i, archazor tog‘lar va dara ustidagi shisha ko‘prik.",
+        secret: "Zomin archazorlari musaffo tog‘ havosi va noyob tabiati bilan mashhur.",
+        places: [
+          { title: "Zomin milliy bog‘i", wiki: "Zaamin National Park", info: "Archazorlar va tog‘ manzaralari." },
+          { title: "Jizzax shahri", wiki: "Jizzakh", info: "Viloyat markazi va bog‘lari." },
+          { title: "Zomin tog‘lari", wiki: "Zaamin", info: "Baland tog‘ yaylovlari va dam olish maskani." },
+          { title: "Tuzkon ko‘li", wiki: "Aydar Lake", info: "Ko‘l bo‘yi tabiat manzarasi." }
+        ]
+      },
+      {
+        id: 13,
+        name: "Toshkent viloyati",
+        zone: "markaz",
+        zoneLabel: "Markaz",
+        wiki: "Charvak",
+        sub: "Chorvoq • Chimyon • Amirsoy",
+        price: 440000,
+        desc: "Chorvoq suv ombori, Chimyon tog‘lari, Amirsoy va Urungoch ko‘li.",
+        secret: "Urungoch ko‘li suvi quyosh nuriga qarab moviy-zumrad rangda tovlanadi.",
+        places: [
+          { title: "Chorvoq suv ombori", wiki: "Charvak", info: "Tog‘lar qurshovidagi moviy suv ombori." },
+          { title: "Chimyon tog‘lari", wiki: "Chimgan", info: "Katta Chimyon cho‘qqisi va tog‘ havosi." },
+          { title: "Beldersoy va Amirsoy", wiki: "Beldersay", info: "Tog‘ dam olish maskani va dor yo‘llari." },
+          { title: "Chotqol qo‘riqxonasi", wiki: "Chatkal Biosphere Reserve", info: "Tog‘ bag‘ridagi noyob tabiat hududi." }
+        ]
+      },
+      {
+        id: 14,
+        name: "Sirdaryo viloyati",
+        zone: "markaz",
+        zoneLabel: "Markaz",
+        wiki: "Syr Darya",
+        sub: "Sirdaryo sohillari • Qadimiy Sardoba",
+        price: 390000,
+        desc: "Sirdaryo bo‘yi tabiat maskanlari va karvon yo‘llaridagi qadimiy gumbazli Sardoba.",
+        secret: "Qadimiy sardobalar gumbazi ichidagi suvni yozda ham salqin saqlashga moslab qurilgan.",
+        places: [
+          { title: "Sirdaryo sohillari", wiki: "Syr Darya", info: "Daryo bo‘yi tabiat maskanlari." },
+          { title: "Guliston shahri", wiki: "Guliston", info: "Viloyat markazidagi maydon va xiyobonlar." },
+          { title: "Qadimiy Sardoba", wiki: "Sardoba District", info: "Karvon yo‘lidagi tarixiy gumbazli inshoot." },
+          { title: "Shirin shahri", wiki: "Shirin, Uzbekistan", info: "Sirdaryo bo‘yidagi gidroinshoot." }
+        ]
+      }
+    ];
+
+    let route = [];
+    let zone = "all";
+
+    function goPage(p) {
+      document.querySelectorAll(".page-section").forEach(s => s.classList.remove("active"));
+      document.getElementById("page-" + p).classList.add("active");
+      document.querySelectorAll(".nav-link").forEach(b => b.classList.toggle("active", b.dataset.p === p));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      loadWikiImages();
+    }
+
+    function toggleDrawer() {
+      document.getElementById("drawer").classList.toggle("open");
+    }
+
+    function closeDrawer() {
+      document.getElementById("drawer").classList.remove("open");
+    }
+
+    function setVp(mode, btn) {
+      const vp = document.getElementById("viewport");
+      vp.classList.remove("mode-desktop", "mode-tablet", "mode-mobile");
+      if (mode !== "auto") vp.classList.add("mode-" + mode);
+      document.querySelectorAll(".device-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      document.getElementById("vpLabel").textContent = mode.toUpperCase();
+    }
+
+    function cardTemplate(r) {
+      const has = route.some(x => x.id === r.id);
+      const cached = wikiCache[r.wiki] || "";
+      return `
+        <article class="r-card glass-box">
+          <div class="r-img-wrap" onclick="openModal(${r.id})">
+            <img data-wiki="${r.wiki}" ${cached ? `src="${cached}"` : ""} alt="${r.name}">
+            <span class="r-badge">${r.zoneLabel}</span>
+            <span class="r-count">${r.places.length} ta joy</span>
+          </div>
+          <div class="r-body">
+            <h3>${r.name}</h3>
+            <div class="r-sub">${r.sub} • ${r.price.toLocaleString()} so‘m</div>
+            <p class="r-desc">${r.desc}</p>
+            <div class="secret-note" id="sn-${r.id}">
+              <strong>🔮 Sirli fakt:</strong> ${r.secret}
+            </div>
+            <div class="r-actions">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSec(${r.id})">🔮 Sirli fakt</button>
+              <button type="button" class="btn btn-teal btn-sm" onclick="openModal(${r.id})">Joylar (${r.places.length})</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="addR(${r.id})">${has ? "✓ Bor" : "+ Marshrut"}</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderAll() {
+      document.getElementById("homeGrid").innerHTML = REGIONS.slice(0, 6).map(cardTemplate).join("");
+      const q = (document.getElementById("qInput")?.value || "").toLowerCase();
+      const filtered = REGIONS.filter(r => {
+        const zOk = zone === "all" || r.zone === zone;
+        const pOk = r.places.some(p => p.title.toLowerCase().includes(q) || p.info.toLowerCase().includes(q));
+        const tOk = r.name.toLowerCase().includes(q) || r.sub.toLowerCase().includes(q) || r.desc.toLowerCase().includes(q) || pOk;
+        return zOk && tOk;
+      });
+      document.getElementById("allGrid").innerHTML = filtered.length ? filtered.map(cardTemplate).join("") : "<p>Mos hudud topilmadi.</p>";
+      loadWikiImages();
+    }
+
+    function setZone(z, btn) {
+      zone = z;
+      document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderAll();
+    }
+
+    function toggleSec(id) {
+      document.getElementById("sn-" + id)?.classList.toggle("open");
+    }
+
+    function randomSecret() {
+      const r = REGIONS[Math.floor(Math.random() * REGIONS.length)];
+      openModal(r.id);
+    }
+
+    function openModal(id) {
+      const r = REGIONS.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById("mKicker").textContent = r.zoneLabel;
+      document.getElementById("mName").textContent = r.name;
+      document.getElementById("mSub").textContent = r.sub + " • " + r.price.toLocaleString() + " so‘m";
+      document.getElementById("mDesc").textContent = r.desc;
+      document.getElementById("mSecret").textContent = r.secret;
+      document.getElementById("mPlaces").innerHTML = r.places.map(p => {
+        const cached = wikiCache[p.wiki] || "";
+        return `
+          <div class="place-card">
+            <div class="place-img">
+              <img data-wiki="${p.wiki}" ${cached ? `src="${cached}"` : ""} alt="${p.title}">
+            </div>
+            <div class="place-txt">
+              <h4>${p.title}</h4>
+              <p>${p.info}</p>
+            </div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("mAdd").onclick = () => {
+        addR(r.id);
+        closeModal();
+      };
+      document.getElementById("rModal").classList.add("open");
+      loadWikiImages();
+    }
+
+    function closeModal() {
+      document.getElementById("rModal").classList.remove("open");
+    }
+
+    function addR(id) {
+      const r = REGIONS.find(x => x.id === id);
+      if (!r) return;
+      if (!route.some(x => x.id === id)) route.push(r);
+      syncRoute();
+      renderAll();
+      toast(`${r.name} marshrutga qo‘shildi`);
+    }
+
+    function delR(id) {
+      route = route.filter(x => x.id !== id);
+      syncRoute();
+      renderAll();
+    }
+
+    function syncRoute() {
+      document.getElementById("rCount").textContent = route.length;
+      const ul = document.getElementById("rList");
+      const btn = document.getElementById("rConfirm");
+      if (!route.length) {
+        ul.innerHTML = `<li style="font-size:13px; color:var(--ink-soft);">Hozircha hudud tanlanmagan.</li>`;
+        document.getElementById("rTotal").textContent = "0 so‘m";
+        btn.disabled = true;
+        return;
+      }
+      ul.innerHTML = route.map(r => `
+        <li class="route-item">
+          <span>${r.name} (${r.price.toLocaleString()} so‘m)</span>
+          <button type="button" class="btn btn-primary btn-sm" onclick="delR(${r.id})">✕</button>
+        </li>
+      `).join("");
+      document.getElementById("rTotal").textContent = route.reduce((s, x) => s + x.price, 0).toLocaleString() + " so‘m";
+      btn.disabled = false;
+    }
+
+    function sendRoute() {
+      document.getElementById("cTour").value = route.map(x => x.name).join(", ");
+      goPage("contact");
+    }
+
+    function pickPkg(name) {
+      document.getElementById("cTour").value = name;
+      goPage("contact");
+      toast(`"${name}" tanlandi`);
+    }
+
+    function submitForm(e) {
+      e.preventDefault();
+      toast(`Rahmat, ${document.getElementById("cName").value}! Arizangiz qabul qilindi.`);
+      e.target.reset();
+    }
+
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
